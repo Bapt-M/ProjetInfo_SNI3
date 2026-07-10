@@ -7,14 +7,14 @@ import { NotificationBell } from '../NotificationBell'
 import { motion } from 'framer-motion'
 
 const nav = [
-  { to: '/admin/dashboard',      label: 'Dashboard',    dot: '#09090B' },
-  { to: '/admin/materiel',       label: 'Matériel',     dot: '#00C8E0' },
-  { to: '/admin/categories',     label: 'Catégories',   dot: '#71717A' },
-  { to: '/admin/packs',          label: 'Packs',        dot: '#22c55e' },
-  { to: '/admin/demandes',       label: 'Demandes',     dot: '#FF2D78', badge: true },
-  { to: '/admin/emprunts-actifs',label: 'Emprunts',     dot: '#FF6B00' },
-  { to: '/admin/historique',     label: 'Historique',   dot: '#71717A' },
-  { to: '/admin/utilisateurs',   label: 'Utilisateurs', dot: '#7C3AED' },
+  { to: '/admin/dashboard',      label: 'Dashboard',    dot: '#1A1714' },
+  { to: '/admin/materiel',       label: 'Matériel',     dot: '#F6BE54' },
+  { to: '/admin/categories',     label: 'Catégories',   dot: '#6E675E' },
+  { to: '/admin/packs',          label: 'Packs',        dot: '#2E9E5C' },
+  { to: '/admin/demandes',       label: 'Demandes',     dot: '#E0531E', badge: true },
+  { to: '/admin/emprunts-actifs',label: 'Emprunts',     dot: '#EF9A1E' },
+  { to: '/admin/historique',     label: 'Historique',   dot: '#6E675E' },
+  { to: '/admin/utilisateurs',   label: 'Utilisateurs', dot: '#A85A1E' },
 ]
 
 export function AdminLayout() {

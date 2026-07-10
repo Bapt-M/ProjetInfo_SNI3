@@ -6,10 +6,10 @@ import { NotificationBell } from '../NotificationBell'
 import { motion } from 'framer-motion'
 
 const nav = [
-  { to: '/dashboard',     label: 'Accueil',      dot: '#09090B' },
-  { to: '/catalogue',     label: 'Catalogue',    dot: '#00C8E0' },
-  { to: '/mes-demandes',  label: 'Mes demandes', dot: '#FF2D78' },
-  { to: '/historique',    label: 'Historique',   dot: '#71717A' },
+  { to: '/dashboard',     label: 'Accueil',      dot: '#1A1714' },
+  { to: '/catalogue',     label: 'Catalogue',    dot: '#F6BE54' },
+  { to: '/mes-demandes',  label: 'Mes demandes', dot: '#E0531E' },
+  { to: '/historique',    label: 'Historique',   dot: '#6E675E' },
 ]
 
 export function StudentLayout() {

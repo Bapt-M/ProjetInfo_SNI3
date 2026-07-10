@@ -1,37 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --font-family-sans:    'Space Grotesk', sans-serif;
+  --font-family-sans:    'Poppins', sans-serif;
   --font-family-mono:    'DM Mono', monospace;
 
+  /* — Identité IcamTrack (d'après le PDF projet) — */
   --color-bg:            #FFFFFF;
-  --color-surface:       #F7F7F5;
-  --color-fg:            #09090B;
-  --color-muted:         #71717A;
-  --color-border:        #E4E4E7;
-  --color-yellow:        #DFE104;
-  --color-yellow-text:   #B8980A;
-  --color-cyan:          #00C8E0;
-  --color-pink:          #FF2D78;
-  --color-success:       #00C060;
-  --color-orange:        #FF6B00;
-  --color-purple:        #7C3AED;
+  --color-surface:       #FAF7F2;   /* blanc cassé chaud */
+  --color-fg:            #1A1714;   /* anthracite chaud — titres */
+  --color-muted:         #6E675E;   /* gris chaud — corps de texte */
+  --color-border:        #EAE3D9;   /* bordure chaude claire */
+
+  /* Famille ambre (dégradé d'arcs du PDF : pâle → or → rouge-orangé) */
+  --color-yellow:        #EF9A1E;   /* or doré — couleur primaire (titre IcamTrack) */
+  --color-yellow-text:   #B26F08;   /* ambre lisible sur blanc */
+  --color-cyan:          #F6BE54;   /* miel clair — accent secondaire */
+  --color-pink:          #E0531E;   /* rouge-orangé — accent fort / danger (point du logo Icam) */
+  --color-success:       #2E9E5C;   /* vert raffiné — « disponible » */
+  --color-orange:        #EF9A1E;   /* aligné sur l'or primaire */
+  --color-purple:        #A85A1E;   /* caramel — état « en attente » */
 
   /* keep legacy aliases used in edge-cases */
-  --color-primary:       #09090B;
-  --color-accent:        #00C8E0;
-  --color-danger:        #FF2D78;
-  --color-warning:       #B8980A;
-  --color-pending:       #7C3AED;
-  --color-text:          #09090B;
+  --color-primary:       #1A1714;
+  --color-accent:        #F6BE54;
+  --color-danger:        #E0531E;
+  --color-warning:       #B26F08;
+  --color-pending:       #A85A1E;
+  --color-text:          #1A1714;
 }
 
 /* Marquee (figé — pas d'animation) */
 .marquee-track { justify-content: center; width: 100%; }
 
-/* Gradient text utility */
+/* Gradient text utility — dégradé ambre du PDF */
 .gradient-text {
-  background: linear-gradient(135deg, #DFE104, #00C8E0);
+  background: linear-gradient(135deg, #EF9A1E, #E0531E);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -42,4 +45,38 @@
   background: rgba(255,255,255,0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+}
+
+/* ── Motifs signature IcamTrack (repris du PDF) ── */
+
+/* Barre de tirets dégradés sous les titres (le séparateur ambre du PDF) */
+.tick-divider {
+  height: 12px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-yellow) 0,
+    var(--color-yellow) 3px,
+    transparent 3px,
+    transparent 8px
+  );
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 35%, rgba(0,0,0,0.15) 80%, transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0%, #000 35%, rgba(0,0,0,0.15) 80%, transparent 100%);
+}
+
+/* Arcs concentriques (la couverture du PDF) — à poser en décor d'angle */
+.icam-arcs {
+  background-image: repeating-radial-gradient(
+    circle at 100% 100%,
+    var(--color-yellow) 0,
+    var(--color-yellow) 14px,
+    transparent 14px,
+    transparent 30px,
+    rgba(246,190,84,0.55) 30px,
+    rgba(246,190,84,0.55) 44px,
+    transparent 44px,
+    transparent 60px
+  );
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, rgba(0,0,0,0.6) 45%, transparent 75%);
+          mask-image: radial-gradient(circle at 100% 100%, #000 0%, rgba(0,0,0,0.6) 45%, transparent 75%);
+  opacity: 0.9;
 }

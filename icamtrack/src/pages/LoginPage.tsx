@@ -75,12 +75,21 @@ export function LoginPage() {
       </div>
 
       {/* Main */}
-      <div className="flex-1 flex items-center justify-center py-16">
+      <div className="flex-1 flex flex-col items-center justify-center py-16 relative overflow-hidden">
+        {/* Arcs concentriques — clin d'œil à la couverture du PDF */}
+        <div className="icam-arcs absolute -bottom-24 -right-24 w-[420px] h-[420px] pointer-events-none" aria-hidden="true" />
+
+        {/* Wordmark + séparateur signature */}
+        <div className="relative z-10 mb-8 text-center">
+          <h1 className="text-5xl font-extrabold tracking-tight text-yellow">IcamTrack</h1>
+          <div className="tick-divider w-56 mx-auto mt-3" aria-hidden="true" />
+        </div>
+
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="w-full max-w-sm border-2 border-fg bg-bg"
+          className="relative z-10 w-full max-w-sm border-2 border-fg bg-bg"
         >
           {/* Mode tabs */}
           <div className="flex border-b-2 border-fg">

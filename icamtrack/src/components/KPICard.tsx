@@ -8,12 +8,12 @@ interface Props {
 }
 
 const colorMap = {
-  default: { bar: '#09090B', value: 'text-fg',       sub: 'text-muted' },
-  yellow:  { bar: '#DFE104', value: 'text-fg',        sub: 'text-yellow-text' },
-  pink:    { bar: '#FF2D78', value: 'text-pink',      sub: 'text-pink' },
-  cyan:    { bar: '#00C8E0', value: 'text-fg',        sub: 'text-cyan' },
-  orange:  { bar: '#FF6B00', value: 'text-orange',    sub: 'text-orange' },
-  purple:  { bar: '#7C3AED', value: 'text-purple',    sub: 'text-purple' },
+  default: { bar: '#1A1714', value: 'text-fg',        sub: 'text-muted' },
+  yellow:  { bar: '#EF9A1E', value: 'text-fg',        sub: 'text-yellow-text' },
+  pink:    { bar: '#E0531E', value: 'text-pink',      sub: 'text-pink' },
+  cyan:    { bar: '#F6BE54', value: 'text-fg',        sub: 'text-cyan' },
+  orange:  { bar: '#EF9A1E', value: 'text-orange',    sub: 'text-orange' },
+  purple:  { bar: '#A85A1E', value: 'text-purple',    sub: 'text-purple' },
 }
 
 function AnimatedCounter({ value }: { value: number }) {

@@ -9,9 +9,9 @@ interface Props {
 export function StatusDonut({ available, borrowed, unavailable }: Props) {
   const total = available + borrowed + unavailable || 1
   const bars = [
-    { label: 'Disponible',   value: available,   color: '#00C060', pct: Math.round(available / total * 100) },
-    { label: 'Emprunté',     value: borrowed,    color: '#B8980A', pct: Math.round(borrowed  / total * 100) },
-    { label: 'Indisponible', value: unavailable, color: '#FF2D78', pct: Math.round(unavailable / total * 100) },
+    { label: 'Disponible',   value: available,   color: '#2E9E5C', pct: Math.round(available / total * 100) },
+    { label: 'Emprunté',     value: borrowed,    color: '#EF9A1E', pct: Math.round(borrowed  / total * 100) },
+    { label: 'Indisponible', value: unavailable, color: '#E0531E', pct: Math.round(unavailable / total * 100) },
   ]
 
   return (
