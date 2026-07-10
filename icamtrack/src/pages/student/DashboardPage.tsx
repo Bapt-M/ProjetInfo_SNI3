@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useMyLoanRequests } from '../../hooks/useLoanRequests'
 import { useAuth } from '../../hooks/useAuth'
+import { DueReminder } from '../../components/DueReminder'
 import type { LoanStatus } from '../../lib/types'
 
 const statusLabel: Record<LoanStatus, { label: string; cls: string }> = {
@@ -23,8 +24,16 @@ export function StudentDashboard() {
         <h1 className="text-3xl font-bold uppercase tracking-[-1px] leading-none">
           Bonjour, <span className="text-yellow-text">{profile?.full_name}</span>
         </h1>
-        <p className="text-[11px] font-bold uppercase tracking-[3px] text-muted mt-2">Bienvenue sur IcamTrack</p>
+        <p className="text-[11px] font-bold uppercase tracking-[3px] text-muted mt-2">
+          {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        </p>
       </motion.div>
+
+      <DueReminder
+        loans={requests ?? []}
+        linkTo="/mes-demandes"
+        getLabel={loan => loan.items?.map(item => item.equipment?.name ?? item.category?.name).join(', ') ?? 'Emprunt'}
+      />
 
       <div className="grid grid-cols-2 gap-0 border border-border">
         <div className="p-6 border-r border-border relative overflow-hidden">
@@ -44,7 +53,9 @@ export function StudentDashboard() {
       {active.length > 0 && (
         <div className="border border-border">
           <div className="flex items-center justify-between px-5 py-3 border-b-2 border-fg">
-            <span className="text-[10px] font-bold uppercase tracking-[3px] text-muted">Emprunts actifs</span>
+            <Link to="/mes-demandes" className="text-[10px] font-bold uppercase tracking-[3px] text-muted hover:text-fg hover:underline transition-colors">
+              Emprunts actifs
+            </Link>
             <Link to="/mes-demandes" className="text-[10px] font-bold uppercase tracking-[2px] text-fg hover:underline">Voir tout →</Link>
           </div>
           {active.map((loan, i) => (
@@ -65,7 +76,10 @@ export function StudentDashboard() {
 
       <div className="border border-border">
         <div className="flex items-center justify-between px-5 py-3 border-b-2 border-fg">
-          <span className="text-[10px] font-bold uppercase tracking-[3px] text-muted">Dernières demandes</span>
+          <Link to="/mes-demandes" className="text-[10px] font-bold uppercase tracking-[3px] text-muted hover:text-fg hover:underline transition-colors">
+            Dernières demandes
+          </Link>
+          <Link to="/mes-demandes" className="text-[10px] font-bold uppercase tracking-[2px] text-fg hover:underline">Voir tout →</Link>
         </div>
         {requests?.slice(0, 5).map((req, i) => {
           const s = statusLabel[req.status]

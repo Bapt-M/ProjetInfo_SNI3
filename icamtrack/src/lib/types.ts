@@ -1,5 +1,6 @@
 export type UserRole = 'student' | 'admin'
 export type EquipmentStatus = 'available' | 'borrowed' | 'unavailable'
+export type EquipmentQuality = 'excellent' | 'good' | 'fair' | 'poor' | 'damaged'
 export type LoanStatus = 'pending' | 'active' | 'closed' | 'rejected'
 
 export interface Profile {
@@ -22,6 +23,7 @@ export interface Equipment {
   category_id: string
   serial_number: string | null
   status: EquipmentStatus
+  quality: EquipmentQuality
   notes: string | null
   created_at: string
   category?: Category

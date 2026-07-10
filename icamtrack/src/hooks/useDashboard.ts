@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
+import { computeTopBorrowed, computeQualityBreakdown } from '../lib/equipmentStats'
+import type { EquipmentQuality } from '../lib/types'
 
 export function useDashboardStats() {
   return useQuery({
@@ -32,6 +34,30 @@ export function useDashboardStats() {
         unavailable: unavailable ?? 0,
         pending: pending ?? 0,
         late: activeLate?.length ?? 0,
+      }
+    },
+  })
+}
+
+export function useEquipmentStats() {
+  return useQuery({
+    queryKey: ['equipment-stats'],
+    queryFn: async () => {
+      const [itemsRes, equipmentRes] = await Promise.all([
+        supabase
+          .from('loan_items')
+          .select('equipment_id, equipment:equipment(name)')
+          .not('equipment_id', 'is', null),
+        supabase.from('equipment').select('quality'),
+      ])
+      if (itemsRes.error) throw itemsRes.error
+      if (equipmentRes.error) throw equipmentRes.error
+
+      const items = (itemsRes.data ?? []) as unknown as { equipment_id: string | null; equipment?: { name: string } | null }[]
+      const equipment = (equipmentRes.data ?? []) as { quality: EquipmentQuality }[]
+      return {
+        topBorrowed: computeTopBorrowed(items),
+        quality: computeQualityBreakdown(equipment),
       }
     },
   })

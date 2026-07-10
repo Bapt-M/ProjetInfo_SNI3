@@ -1,9 +1,13 @@
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import type { LoanRequest } from '../lib/types'
 
-interface Props { loans: LoanRequest[] }
+interface Props {
+  loans: LoanRequest[]
+  linkTo?: string
+}
 
-export function LoanTable({ loans }: Props) {
+export function LoanTable({ loans, linkTo }: Props) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -12,7 +16,12 @@ export function LoanTable({ loans }: Props) {
       className="bg-bg border border-border overflow-hidden"
     >
       <div className="flex items-center justify-between px-5 py-3 border-b-2 border-fg">
-        <span className="text-[10px] font-bold uppercase tracking-[3px] text-muted">Emprunts actifs</span>
+        {linkTo
+          ? <Link to={linkTo} className="text-[10px] font-bold uppercase tracking-[3px] text-muted hover:text-fg hover:underline transition-colors">
+              Emprunts actifs →
+            </Link>
+          : <span className="text-[10px] font-bold uppercase tracking-[3px] text-muted">Emprunts actifs</span>
+        }
         <span className="font-mono text-xs font-bold text-fg">{loans.length}</span>
       </div>
       <table className="w-full text-sm">

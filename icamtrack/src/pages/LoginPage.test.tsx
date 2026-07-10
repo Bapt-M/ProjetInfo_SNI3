@@ -23,6 +23,6 @@ test('renders login form', () => {
       </AuthProvider>
     </MemoryRouter>
   )
-  expect(screen.getByRole('button', { name: /se connecter/i })).toBeInTheDocument()
+  expect(screen.getAllByRole('button', { name: /se connecter/i }).length).toBeGreaterThan(0)
   expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
 })

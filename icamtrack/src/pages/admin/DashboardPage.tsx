@@ -5,6 +5,8 @@ import { useAllLoanRequests } from '../../hooks/useLoanRequests'
 import { KPICard } from '../../components/KPICard'
 import { StatusDonut } from '../../components/StatusDonut'
 import { LoanTable } from '../../components/LoanTable'
+import { EquipmentStats } from '../../components/EquipmentStats'
+import { DueReminder } from '../../components/DueReminder'
 
 const container = {
   hidden: { opacity: 0 },
@@ -25,7 +27,7 @@ export function AdminDashboard() {
             Tableau <span className="text-yellow-text">de bord</span>
           </h1>
           <p className="text-[11px] font-bold uppercase tracking-[3px] text-muted mt-2">
-            ICAM — Département Informatique
+            ICAM — Département Informatique · {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </div>
         <div className="flex gap-2">
@@ -35,6 +37,12 @@ export function AdminDashboard() {
           </Link>
         </div>
       </div>
+
+      <DueReminder
+        loans={activeLoans ?? []}
+        linkTo="/admin/emprunts-actifs"
+        getLabel={loan => loan.student?.full_name ?? 'Étudiant'}
+      />
 
       {/* KPI grid */}
       <motion.div
@@ -70,7 +78,9 @@ export function AdminDashboard() {
         {/* Demandes en attente */}
         <div className="col-span-1 sm:col-span-2">
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b-2 border-fg">
-            <span className="text-[10px] font-bold uppercase tracking-[3px] text-muted">Demandes en attente</span>
+            <Link to="/admin/demandes" className="text-[10px] font-bold uppercase tracking-[3px] text-muted hover:text-fg hover:underline transition-colors">
+              Demandes en attente
+            </Link>
             <Link to="/admin/demandes" className="text-[10px] font-bold uppercase tracking-[2px] text-fg hover:underline cursor-pointer">
               Voir toutes →
             </Link>
@@ -103,9 +113,12 @@ export function AdminDashboard() {
         </div>
       </div>
 
+      {/* Stats composants */}
+      <EquipmentStats />
+
       {/* Loan table */}
       <div className="p-4 sm:p-6">
-        <LoanTable loans={activeLoans ?? []} />
+        <LoanTable loans={activeLoans ?? []} linkTo="/admin/emprunts-actifs" />
       </div>
     </div>
   )

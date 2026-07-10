@@ -54,6 +54,7 @@ export function MaterielPage() {
       name: values.name,
       category_id: values.category_id,
       status: values.status,
+      quality: editing?.quality ?? 'good',
       serial_number: values.serial_number ?? null,
       notes: values.notes ?? null,
     }
