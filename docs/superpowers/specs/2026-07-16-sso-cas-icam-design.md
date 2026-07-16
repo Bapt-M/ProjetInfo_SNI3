@@ -34,7 +34,7 @@ Pont CAS → Supabase par Edge Function : le navigateur fait l'aller-retour vers
 - `index.ts` : routing `/login` et `/callback`, client Supabase `service_role`, redirections.
 - `cas.ts` : fonctions pures — `parseServiceValidateResponse(xml)` (regex sur le XML CAS 3.0, sans dépendance) et `fullNameFromEmail(email)`.
 - Déployée avec `--no-verify-jwt` (le CAS redirige un navigateur sans header Authorization).
-- Secrets : `CAS_BASE_URL` (ex. `http://localhost:3005/cas` en local, `https://cas.icam.fr/cas` en prod), `APP_URL` (ex. `http://localhost:5173`). `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` sont fournis automatiquement en cloud, via fichier d'env en local.
+- Secrets : `CAS_BASE_URL` (URL du CAS vue par le **navigateur** — ex. `http://localhost:3005/cas` en local, `https://cas.icam.fr/cas` en prod), `CAS_INTERNAL_URL` (optionnel — URL du CAS vue par la **fonction** pour `serviceValidate`, défaut `CAS_BASE_URL` ; en local `http://host.docker.internal:3005/cas` car `functions serve` tourne dans Docker), `APP_URL` (ex. `http://localhost:5173`). `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` sont fournis automatiquement en cloud, via fichier d'env en local.
 
 ### Front
 
@@ -56,7 +56,7 @@ Tous les échecs de `/callback` redirigent vers `<APP_URL>/login?cas_error=<code
 ## Démo locale (mode d'emploi cible)
 
 1. `node scripts/mock-cas.mjs` (terminal 1).
-2. `supabase functions serve cas-auth --no-verify-jwt --env-file supabase/functions/.env.cas-local` (terminal 2) — le fichier d'env pointe `SUPABASE_URL`/`SERVICE_ROLE_KEY` vers le projet cloud, `CAS_BASE_URL` vers le mock, `APP_URL` vers `http://localhost:5173`. Ce fichier contient la clé service role → ajouté au `.gitignore`, un `.env.cas-local.example` versionné le documente.
+2. `supabase functions serve cas-auth --no-verify-jwt --env-file supabase/functions/.env.cas.local` (terminal 2) — le fichier d'env pointe `SUPABASE_URL`/`SERVICE_ROLE_KEY` vers le projet cloud, `CAS_BASE_URL`/`CAS_INTERNAL_URL` vers le mock, `APP_URL` vers `http://localhost:5173`. Ce fichier contient la clé service role ; il est déjà couvert par la règle `*.local` du `.gitignore`, et un `.env.cas.local.example` versionné le documente.
 3. `VITE_CAS_AUTH_URL=http://127.0.0.1:54321/functions/v1/cas-auth npm run dev` (terminal 3).
 4. Sur la page de login : « Connexion Icam » → mock CAS → saisie d'un email → retour connecté dans IcamTrack.
 
