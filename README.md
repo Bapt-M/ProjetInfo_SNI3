@@ -96,6 +96,17 @@ npm run dev
 
 Ouvrir **http://localhost:5173** — connexion avec un compte étudiant ou admin.
 
+### Lancement avec Docker (alternative sans Node)
+
+Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/) et le fichier `icamtrack/.env.local` (étape 3).
+
+```bash
+cd icamtrack
+docker compose --env-file .env.local up --build
+```
+
+Ouvrir **http://localhost:8080**. Les variables `VITE_*` sont intégrées au bundle au moment du build : après modification de `.env.local`, relancer avec `--build`.
+
 ### Autres commandes
 
 | Commande | Effet |
