@@ -1,4 +1,5 @@
 import { useMyLoanRequests } from '../../hooks/useLoanRequests'
+import { classifyDueDate, daysLate } from '../../lib/equipmentStats'
 import type { LoanStatus } from '../../lib/types'
 
 const statusLabel: Record<LoanStatus, { label: string; color: string }> = {
@@ -19,9 +20,12 @@ export function MesDemandesPage() {
       {requests?.length === 0 && <p className="text-muted text-[11px] font-bold uppercase tracking-[2px]">Aucune demande.</p>}
       <div className="space-y-3">
         {requests?.map(req => {
-          const s = statusLabel[req.status]
+          const isLate = req.status === 'active' && classifyDueDate(req.due_date) === 'late'
+          const s = isLate
+            ? { label: 'En retard', color: 'border border-pink bg-pink/10 text-pink' }
+            : statusLabel[req.status]
           return (
-            <div key={req.id} className="bg-bg border border-border p-4 hover:bg-surface transition-colors">
+            <div key={req.id} className={`bg-bg border p-4 hover:bg-surface transition-colors ${isLate ? 'border-pink bg-pink/5' : 'border-border'}`}>
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-bold uppercase text-xs tracking-wide text-fg">
@@ -33,6 +37,12 @@ export function MesDemandesPage() {
                   {req.items?.some(i => i.equipment_id) && (
                     <p className="text-muted text-[10px] font-mono mt-1">
                       Items : {req.items?.filter(i => i.equipment?.name).map(i => i.equipment?.name).join(', ')}
+                    </p>
+                  )}
+                  {req.status === 'active' && req.due_date && (
+                    <p className={`text-[10px] font-mono mt-1 ${isLate ? 'text-pink font-bold' : 'text-muted'}`}>
+                      À rendre le {new Date(req.due_date).toLocaleDateString('fr-FR')}
+                      {isLate && ` — en retard de ${daysLate(req.due_date)} j ⚠`}
                     </p>
                   )}
                   {req.admin_note && (
