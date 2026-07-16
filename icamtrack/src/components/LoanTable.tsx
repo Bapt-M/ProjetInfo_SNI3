@@ -54,7 +54,7 @@ export function LoanTable({ loans, linkTo }: Props) {
                 </td>
                 <td className="px-5 py-3">
                   {loan.due_date
-                    ? <span className={`text-[10px] font-bold uppercase tracking-wide border px-2 py-0.5 ${isLate ? 'border-pink text-pink bg-pink/5' : 'border-border text-muted'}`}>
+                    ? <span className={`inline-block whitespace-nowrap text-[10px] font-bold uppercase tracking-wide border px-2 py-0.5 ${isLate ? 'border-pink text-pink bg-pink/5' : 'border-border text-muted'}`}>
                         {new Date(loan.due_date).toLocaleDateString('fr-FR')}{isLate && ' ⚠'}
                       </span>
                     : <span className="font-mono text-xs text-muted">—</span>
