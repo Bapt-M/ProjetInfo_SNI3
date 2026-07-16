@@ -6,6 +6,7 @@ import { ProtectedRoute } from './router/ProtectedRoute'
 import { AdminLayout } from './components/layout/AdminLayout'
 import { StudentLayout } from './components/layout/StudentLayout'
 import { LoginPage } from './pages/LoginPage'
+import { CasCallbackPage } from './pages/CasCallbackPage'
 
 const StudentDashboard = lazy(() => import('./pages/student/DashboardPage').then(m => ({ default: m.StudentDashboard })))
 const CataloguePage = lazy(() => import('./pages/student/CataloguePage').then(m => ({ default: m.CataloguePage })))
@@ -30,6 +31,7 @@ export default function App() {
           <Suspense fallback={<div className="flex items-center justify-center h-screen">Chargement...</div>}>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/auth/cas" element={<CasCallbackPage />} />
 
               {/* Student routes */}
               <Route element={<ProtectedRoute><StudentLayout /></ProtectedRoute>}>

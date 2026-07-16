@@ -1,11 +1,20 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { motion, AnimatePresence } from 'framer-motion'
+
+const CAS_ERROR_MESSAGES: Record<string, string> = {
+  ticket: 'Connexion Icam refusée (ticket CAS invalide). Réessayez.',
+  email: "Le CAS n'a pas transmis d'adresse email — contactez un administrateur.",
+  session: 'Connexion Icam impossible pour le moment. Réessayez.',
+}
 
 export function LoginPage() {
   const { signIn, signUp, profile } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const casAuthUrl = import.meta.env.VITE_CAS_AUTH_URL as string | undefined
+  const casError = searchParams.get('cas_error')
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -84,6 +93,22 @@ export function LoginPage() {
           <h1 className="text-5xl font-extrabold tracking-tight text-yellow">IcamTrack</h1>
           <div className="tick-divider w-56 mx-auto mt-3" aria-hidden="true" />
         </div>
+
+        {casAuthUrl && (
+          <div className="relative z-10 w-full max-w-sm mb-4">
+            <a
+              href={`${casAuthUrl}/login`}
+              className="block w-full text-center bg-fg text-cyan font-mono font-bold text-sm uppercase tracking-wider py-3 border-2 border-fg hover:bg-cyan hover:text-black transition-colors"
+            >
+              Connexion Icam (SSO) →
+            </a>
+            {casError && (
+              <div role="alert" className="mt-3 border-2 border-pink bg-pink/5 px-3 py-2 text-sm font-bold text-pink">
+                {CAS_ERROR_MESSAGES[casError] ?? CAS_ERROR_MESSAGES.session}
+              </div>
+            )}
+          </div>
+        )}
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
