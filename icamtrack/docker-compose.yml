@@ -1,0 +1,12 @@
+services:
+  icamtrack:
+    build:
+      context: .
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+        VITE_VAPID_PUBLIC_KEY: ${VITE_VAPID_PUBLIC_KEY:-}
+    image: icamtrack:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped
