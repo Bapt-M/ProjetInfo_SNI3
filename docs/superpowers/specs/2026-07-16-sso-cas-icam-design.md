@@ -56,7 +56,7 @@ Tous les échecs de `/callback` redirigent vers `<APP_URL>/login?cas_error=<code
 ## Démo locale (mode d'emploi cible)
 
 1. `node scripts/mock-cas.mjs` (terminal 1).
-2. `supabase functions serve cas-auth --no-verify-jwt --env-file supabase/functions/.env.cas.local` (terminal 2) — le fichier d'env pointe `SUPABASE_URL`/`SERVICE_ROLE_KEY` vers le projet cloud, `CAS_BASE_URL`/`CAS_INTERNAL_URL` vers le mock, `APP_URL` vers `http://localhost:5173`. Ce fichier contient la clé service role ; il est déjà couvert par la règle `*.local` du `.gitignore`, et un `.env.cas.local.example` versionné le documente.
+2. La fonction, exécutée avec Deno (terminal 2) — `supabase functions serve` exigerait la stack locale complète, donc on lance directement `deno run --allow-net --allow-env supabase/functions/cas-auth/index.ts` (port 8000) avec les variables de `supabase/functions/.env.cas.local` : `SUPABASE_URL`/`SERVICE_ROLE_KEY` du projet cloud, `CAS_BASE_URL`/`CAS_INTERNAL_URL` vers le mock, `APP_URL=http://localhost:5173`. Ce fichier contient la clé service role ; il est déjà couvert par la règle `*.local` du `.gitignore`, et un `.env.cas.local.example` versionné le documente.
 3. `VITE_CAS_AUTH_URL=http://127.0.0.1:54321/functions/v1/cas-auth npm run dev` (terminal 3).
 4. Sur la page de login : « Connexion Icam » → mock CAS → saisie d'un email → retour connecté dans IcamTrack.
 

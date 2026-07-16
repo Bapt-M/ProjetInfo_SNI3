@@ -107,6 +107,30 @@ docker compose --env-file .env.local up --build
 
 Ouvrir **http://localhost:8080**. Les variables `VITE_*` sont intégrées au bundle au moment du build : après modification de `.env.local`, relancer avec `--build`.
 
+### Connexion Icam (SSO CAS) — démo locale
+
+Le SSO de l'école (`cas.icam.fr`, protocole CAS) est intégré via l'Edge Function `cas-auth`. Tant que la DSI n'a pas enregistré l'application auprès du CAS, la démo utilise un mock local (prérequis : [Deno](https://deno.land), `brew install deno`) :
+
+```bash
+cd icamtrack
+cp supabase/functions/.env.cas.local.example supabase/functions/.env.cas.local  # puis remplir les clés
+
+# Terminal 1 — le faux serveur CAS :
+node scripts/mock-cas.mjs
+
+# Terminal 2 — l'Edge Function, exécutée avec Deno (port 8000) :
+set -a; source supabase/functions/.env.cas.local; set +a
+CAS_INTERNAL_URL=http://localhost:3005/cas \
+  deno run --allow-net --allow-env supabase/functions/cas-auth/index.ts
+
+# Terminal 3 — le front avec le bouton SSO activé :
+VITE_CAS_AUTH_URL=http://localhost:8000 npm run dev
+```
+
+Le bouton « Connexion Icam (SSO) » apparaît sur la page de login (il est masqué si `VITE_CAS_AUTH_URL` n'est pas défini). Saisir un email dans le mock CAS crée/connecte le compte correspondant.
+
+Pour basculer sur le vrai CAS : déployer la fonction (`supabase functions deploy cas-auth --no-verify-jwt`), définir les secrets `CAS_BASE_URL=https://cas.icam.fr/cas` et `APP_URL=<URL de l'app>`, pointer `VITE_CAS_AUTH_URL` vers l'URL cloud de la fonction, et faire enregistrer l'URL `…/cas-auth/callback` par la DSI. Zéro changement de code.
+
 ### Autres commandes
 
 | Commande | Effet |
