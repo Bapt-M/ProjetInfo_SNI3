@@ -1,5 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { notify, adminIds } from '../_shared/notify.ts'
+import { crossesLowStock } from '../_shared/stock.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -33,6 +35,35 @@ serve(async (req) => {
     }
 
     await supabase.from('loan_requests').update({ status: 'active' }).eq('id', loan_id)
+
+    // Alerte stock faible : uniquement au franchissement du seuil de 20 %
+    const { data: assignedItems } = await supabase
+      .from('loan_items')
+      .select('category_id')
+      .in('id', assignments.map(a => a.loan_item_id))
+    const assignedByCategory = new Map<string, number>()
+    for (const it of assignedItems ?? []) {
+      const cid = it.category_id as string
+      assignedByCategory.set(cid, (assignedByCategory.get(cid) ?? 0) + 1)
+    }
+
+    for (const [categoryId, assignedCount] of assignedByCategory) {
+      const { count: total } = await supabase
+        .from('equipment').select('*', { count: 'exact', head: true })
+        .eq('category_id', categoryId)
+      const { count: available } = await supabase
+        .from('equipment').select('*', { count: 'exact', head: true })
+        .eq('category_id', categoryId).eq('status', 'available')
+      if (crossesLowStock((available ?? 0) + assignedCount, available ?? 0, total ?? 0)) {
+        const { data: cat } = await supabase.from('categories').select('name').eq('id', categoryId).single()
+        await notify(supabase, await adminIds(supabase), {
+          type: 'low_stock',
+          title: `Stock faible : ${cat?.name ?? 'catégorie'}`,
+          body: `Il reste ${available ?? 0} matériel(s) disponible(s) sur ${total}.`,
+          link: '/admin/materiel',
+        })
+      }
+    }
 
     return new Response(
       JSON.stringify({ success: true }),
