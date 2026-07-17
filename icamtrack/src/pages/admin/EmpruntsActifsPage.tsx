@@ -1,4 +1,5 @@
-import { CheckCircle } from 'lucide-react'
+import { useState } from 'react'
+import { CheckCircle, Pencil, X, Check } from 'lucide-react'
 import { useAllLoanRequests } from '../../hooks/useLoanRequests'
 import { supabase } from '../../lib/supabase'
 import { useQueryClient } from '@tanstack/react-query'
@@ -6,6 +7,24 @@ import { useQueryClient } from '@tanstack/react-query'
 export function EmpruntsActifsPage() {
   const { data: loans, isLoading } = useAllLoanRequests('active')
   const qc = useQueryClient()
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [newDate, setNewDate] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  async function saveDueDate(loanId: string) {
+    if (!newDate) return
+    setSaving(true)
+    const { error } = await supabase.functions.invoke('update-due-date', {
+      body: { loan_id: loanId, due_date: newDate },
+    })
+    setSaving(false)
+    if (error) {
+      window.alert('Échec de la modification de la date de retour.')
+      return
+    }
+    setEditingId(null)
+    qc.invalidateQueries({ queryKey: ['loan_requests'] })
+  }
 
   async function closeLoan(loanId: string) {
     if (!window.confirm('Confirmer le retour de cet emprunt ?')) return
@@ -49,13 +68,42 @@ export function EmpruntsActifsPage() {
                     {new Date(loan.created_at).toLocaleDateString('fr-FR')}
                   </td>
                   <td className="px-4 py-3">
-                    {loan.due_date
-                      ? <span className={`text-[10px] font-bold uppercase border px-2 py-0.5 ${isLate ? 'border-pink text-pink' : 'border-border text-muted'}`}>
-                          {new Date(loan.due_date).toLocaleDateString('fr-FR')}
-                          {isLate && ' ⚠'}
-                        </span>
-                      : <span className="text-muted text-xs font-mono">—</span>
-                    }
+                    {editingId === loan.id ? (
+                      <span className="flex items-center gap-1">
+                        <input
+                          type="date"
+                          value={newDate}
+                          onChange={e => setNewDate(e.target.value)}
+                          className="border-2 border-border bg-surface px-2 py-1 text-xs font-mono text-fg focus:outline-none focus:border-fg"
+                        />
+                        <button onClick={() => saveDueDate(loan.id)} disabled={saving}
+                          aria-label="Valider la date"
+                          className="p-1 border-2 border-success text-success hover:bg-success hover:text-white cursor-pointer transition-colors disabled:opacity-50">
+                          <Check size={12} />
+                        </button>
+                        <button onClick={() => setEditingId(null)}
+                          aria-label="Annuler"
+                          className="p-1 border-2 border-border text-muted hover:text-fg cursor-pointer transition-colors">
+                          <X size={12} />
+                        </button>
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-1.5">
+                        {loan.due_date
+                          ? <span className={`inline-block whitespace-nowrap text-[10px] font-bold uppercase border px-2 py-0.5 ${isLate ? 'border-pink text-pink' : 'border-border text-muted'}`}>
+                              {new Date(loan.due_date).toLocaleDateString('fr-FR')}
+                              {isLate && ' ⚠'}
+                            </span>
+                          : <span className="text-muted text-xs font-mono">—</span>
+                        }
+                        <button
+                          onClick={() => { setEditingId(loan.id); setNewDate(loan.due_date ?? '') }}
+                          aria-label="Modifier la date de retour"
+                          className="p-1 text-muted hover:text-fg cursor-pointer transition-colors">
+                          <Pencil size={12} />
+                        </button>
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <button onClick={() => closeLoan(loan.id)}

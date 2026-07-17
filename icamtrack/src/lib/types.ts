@@ -51,7 +51,7 @@ export interface LoanRequest {
   items?: LoanItem[]
 }
 
-export type NotificationType = 'request' | 'overdue' | 'returned'
+export type NotificationType = 'request' | 'overdue' | 'returned' | 'due_date' | 'low_stock'
 
 export interface AppNotification {
   id: string
