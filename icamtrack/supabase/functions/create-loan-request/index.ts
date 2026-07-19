@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { notify, adminIds } from '../_shared/notify.ts'
+import { pickUnits } from '../_shared/allocate.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -8,7 +9,7 @@ const corsHeaders = {
 }
 
 interface RequestBody {
-  items: Array<{ category_id: string; quantity: number }>
+  items: Array<{ equipment_name: string; category_id: string; quantity: number }>
   due_date?: string
 }
 
@@ -38,20 +39,19 @@ serve(async (req) => {
       )
     }
 
-    // Verify available stock for each category
-    for (const item of items) {
-      const { count } = await supabase
-        .from('equipment')
-        .select('*', { count: 'exact', head: true })
-        .eq('category_id', item.category_id)
-        .eq('status', 'available')
+    // Choisit les unités physiques demandées (échec complet si stock insuffisant)
+    const categoryIds = [...new Set(items.map(i => i.category_id))]
+    const { data: units } = await supabase
+      .from('equipment')
+      .select('id, name, category_id, status')
+      .in('category_id', categoryIds)
 
-      if ((count ?? 0) < item.quantity) {
-        return new Response(
-          JSON.stringify({ error: 'Stock insuffisant pour une des catégories demandées' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
-      }
+    const picked = pickUnits(items, units ?? [])
+    if (!picked.ok) {
+      return new Response(
+        JSON.stringify({ error: picked.error }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
     // Create loan request
@@ -63,13 +63,14 @@ serve(async (req) => {
 
     if (loanErr) throw loanErr
 
-    // Create loan items — 1 row per physical item slot
-    const loanItems = items.flatMap(item =>
-      Array.from({ length: item.quantity }, () => ({
-        loan_id: loan.id,
-        category_id: item.category_id,
-      }))
-    )
+    // 1 loan_item par unité physique choisie (les unités restent "available"
+    // tant que la demande n'est pas validée)
+    const unitById = new Map((units ?? []).map(u => [u.id, u]))
+    const loanItems = picked.unitIds.map(id => ({
+      loan_id: loan.id,
+      category_id: unitById.get(id)!.category_id,
+      equipment_id: id,
+    }))
 
     const { error: itemsErr } = await supabase.from('loan_items').insert(loanItems)
     if (itemsErr) throw itemsErr
