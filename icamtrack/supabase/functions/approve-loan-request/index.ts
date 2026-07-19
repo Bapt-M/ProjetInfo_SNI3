@@ -2,13 +2,12 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { notify, adminIds } from '../_shared/notify.ts'
 import { crossesLowStock } from '../_shared/stock.ts'
+import { resolveUnits } from '../_shared/allocate.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
-
-interface Assignment { loan_item_id: string; equipment_id: string }
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
@@ -27,27 +26,56 @@ serve(async (req) => {
     const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
     if (profile?.role !== 'admin') return new Response('Forbidden', { status: 403 })
 
-    const { loan_id, assignments }: { loan_id: string; assignments: Assignment[] } = await req.json()
+    const { loan_id }: { loan_id: string } = await req.json()
 
-    for (const a of assignments) {
-      await supabase.from('loan_items').update({ equipment_id: a.equipment_id }).eq('id', a.loan_item_id)
-      await supabase.from('equipment').update({ status: 'borrowed' }).eq('id', a.equipment_id)
+    // Items de la demande + unités des catégories concernées
+    const { data: items } = await supabase
+      .from('loan_items')
+      .select('id, category_id, equipment_id, category:categories(name)')
+      .eq('loan_id', loan_id)
+    if (!items?.length) {
+      return new Response(
+        JSON.stringify({ error: 'Demande introuvable ou vide' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    const categoryIds = [...new Set(items.map(i => i.category_id as string))]
+    const { data: units } = await supabase
+      .from('equipment')
+      .select('id, name, category_id, status')
+      .in('category_id', categoryIds)
+
+    const itemRefs = items.map(i => ({
+      id: i.id as string,
+      category_id: i.category_id as string,
+      equipment_id: (i.equipment_id as string | null) ?? null,
+      category_name: (i.category as { name?: string } | null)?.name,
+    }))
+    const result = resolveUnits(itemRefs, units ?? [])
+    if (!result.ok) {
+      return new Response(
+        JSON.stringify({ error: result.error }),
+        { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    for (const r of result.resolved) {
+      if (r.changed) {
+        await supabase.from('loan_items').update({ equipment_id: r.equipment_id }).eq('id', r.loan_item_id)
+      }
+      await supabase.from('equipment').update({ status: 'borrowed' }).eq('id', r.equipment_id)
     }
 
     await supabase.from('loan_requests').update({ status: 'active' }).eq('id', loan_id)
 
     // Alerte stock faible : uniquement au franchissement du seuil de 20 %
-    const { data: assignedItems } = await supabase
-      .from('loan_items')
-      .select('category_id')
-      .in('id', assignments.map(a => a.loan_item_id))
-    const assignedByCategory = new Map<string, number>()
-    for (const it of assignedItems ?? []) {
-      const cid = it.category_id as string
-      assignedByCategory.set(cid, (assignedByCategory.get(cid) ?? 0) + 1)
+    const resolvedByCategory = new Map<string, number>()
+    for (const item of itemRefs) {
+      resolvedByCategory.set(item.category_id, (resolvedByCategory.get(item.category_id) ?? 0) + 1)
     }
 
-    for (const [categoryId, assignedCount] of assignedByCategory) {
+    for (const [categoryId, assignedCount] of resolvedByCategory) {
       const { count: total } = await supabase
         .from('equipment').select('*', { count: 'exact', head: true })
         .eq('category_id', categoryId)
