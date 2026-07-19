@@ -85,16 +85,18 @@ test('changeKitLineQty respects a minimum of 1', () => {
   expect(kit.lines.find(l => l.equipment_id === 'eq-arduino')?.quantity).toBe(1)
 })
 
-test('flatten aggregates kit lines and standalone items by category', () => {
+test('flatten produit des lignes par produit (kits + items), fusionnées par nom', () => {
   const { result } = renderHook(() => useCart())
-  act(() => result.current.addKit(arduinoPack))           // micro 1, conn 2
-  act(() => result.current.addItem('Câble Dupont', 'cat-conn')) // conn +1
+  act(() => result.current.addKit(arduinoPack))           // Arduino ×1, Breadboard ×2
+  act(() => result.current.addItem('Câble Dupont', 'cat-conn'))
+  act(() => result.current.addItem('Breadboard 830 points', 'cat-conn')) // fusionne avec la ligne du kit
   const flat = result.current.flatten()
   expect(flat).toEqual(
     expect.arrayContaining([
-      { category_id: 'cat-micro', quantity: 1 },
-      { category_id: 'cat-conn', quantity: 3 },
+      { equipment_name: 'Arduino Uno R3', category_id: 'cat-micro', quantity: 1 },
+      { equipment_name: 'Breadboard 830 points', category_id: 'cat-conn', quantity: 3 },
+      { equipment_name: 'Câble Dupont', category_id: 'cat-conn', quantity: 1 },
     ])
   )
-  expect(flat).toHaveLength(2)
+  expect(flat).toHaveLength(3)
 })

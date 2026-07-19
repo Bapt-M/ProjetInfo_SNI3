@@ -17,8 +17,8 @@ export type CartEntry =
  *  - `item` : un composant ajouté seul, affiché par son nom et fusionné par nom.
  *  - `kit`  : un pack ajouté en bloc → un « sous-panier » dont on peut
  *             retirer/ajuster les lignes (catégories) individuellement.
- * `flatten()` aplatit le tout en `{ category_id, quantity }` pour la demande d'emprunt
- * (la demande reste par catégorie — l'admin assigne ensuite les unités physiques).
+ * `flatten()` aplatit le tout en lignes produit `{ equipment_name, category_id, quantity }`
+ * — le serveur assigne les unités physiques dès la demande.
  */
 export function useCart() {
   const [entries, setEntries] = useState<CartEntry[]>([])
@@ -118,15 +118,19 @@ export function useCart() {
     [entries]
   )
 
-  const flatten = useCallback((): { category_id: string; quantity: number }[] => {
-    const byCategory = new Map<string, number>()
-    const add = (category_id: string, quantity: number) =>
-      byCategory.set(category_id, (byCategory.get(category_id) ?? 0) + quantity)
-    for (const e of entries) {
-      if (e.kind === 'item') add(e.category_id, e.quantity)
-      else for (const l of e.lines) add(l.category_id, l.quantity)
+  const flatten = useCallback((): { equipment_name: string; category_id: string; quantity: number }[] => {
+    const byProduct = new Map<string, { equipment_name: string; category_id: string; quantity: number }>()
+    const add = (equipment_name: string, category_id: string, quantity: number) => {
+      const key = `${category_id}::${equipment_name}`
+      const line = byProduct.get(key)
+      if (line) line.quantity += quantity
+      else byProduct.set(key, { equipment_name, category_id, quantity })
     }
-    return [...byCategory].map(([category_id, quantity]) => ({ category_id, quantity }))
+    for (const e of entries) {
+      if (e.kind === 'item') add(e.equipment_name, e.category_id, e.quantity)
+      else for (const l of e.lines) add(l.equipment_name, l.category_id, l.quantity)
+    }
+    return [...byProduct.values()]
   }, [entries])
 
   return {

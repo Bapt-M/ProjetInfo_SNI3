@@ -1,33 +1,27 @@
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { useAllLoanRequests } from '../../hooks/useLoanRequests'
-import { useEquipment } from '../../hooks/useEquipment'
 import { supabase } from '../../lib/supabase'
 import { useQueryClient } from '@tanstack/react-query'
 import type { LoanRequest, LoanItem } from '../../lib/types'
 
 function ApproveModal({ loan, onClose }: { loan: LoanRequest; onClose: () => void }) {
   const qc = useQueryClient()
-  const { data: equipment } = useEquipment({ status: 'available' })
-  const [assignments, setAssignments] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function submit() {
-    const items = loan.items ?? []
-    if (Object.keys(assignments).length !== items.length) {
-      setError('Assignez un équipement à chaque article.')
-      return
-    }
     setLoading(true)
     const res = await supabase.functions.invoke('approve-loan-request', {
-      body: {
-        loan_id: loan.id,
-        assignments: Object.entries(assignments).map(([loan_item_id, equipment_id]) => ({ loan_item_id, equipment_id })),
-      },
+      body: { loan_id: loan.id },
     })
     setLoading(false)
-    if (res.error) { setError(res.error.message); return }
+    if (res.error) {
+      // FunctionsHttpError : le message utile est dans le corps de la réponse
+      const body = await (res.error as { context?: Response }).context?.json?.().catch(() => null)
+      setError(body?.error ?? res.error.message)
+      return
+    }
     qc.invalidateQueries({ queryKey: ['loan_requests'] })
     qc.invalidateQueries({ queryKey: ['equipment'] })
     onClose()
@@ -38,27 +32,18 @@ function ApproveModal({ loan, onClose }: { loan: LoanRequest; onClose: () => voi
       <div className="bg-bg border-2 border-fg shadow-xl w-full max-w-lg p-6">
         <h2 className="text-[10px] font-bold uppercase tracking-[3px] text-muted mb-1">Valider la demande</h2>
         <p className="text-sm font-bold text-fg mb-4">Étudiant : {loan.student?.full_name}</p>
-        <div className="space-y-3">
+        <ul className="space-y-2">
           {loan.items?.map((item: LoanItem) => (
-            <div key={item.id} className="flex items-center gap-3">
-              <span className="text-sm text-fg flex-1 font-bold uppercase text-xs tracking-wide">{item.category?.name}</span>
-              <select
-                value={assignments[item.id] ?? ''}
-                onChange={e => setAssignments(a => ({ ...a, [item.id]: e.target.value }))}
-                className="bg-surface border-2 border-border px-2 py-1.5 text-sm text-fg focus:outline-none focus:border-fg transition-colors"
-              >
-                <option value="">Choisir un item...</option>
-                {equipment
-                  ?.filter(eq => eq.category_id === item.category_id)
-                  .map(eq => (
-                    <option key={eq.id} value={eq.id}>
-                      {eq.name}{eq.serial_number ? ` #${eq.serial_number}` : ''}
-                    </option>
-                  ))}
-              </select>
-            </div>
+            <li key={item.id} className="flex items-center justify-between border-b border-border pb-2 last:border-0">
+              <span className="font-bold uppercase text-xs tracking-wide text-fg">
+                {item.equipment?.name ?? item.category?.name}
+              </span>
+              {item.equipment?.serial_number && (
+                <span className="font-mono text-[10px] text-muted shrink-0 ml-2">#{item.equipment.serial_number}</span>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
         {error && <p role="alert" className="text-pink text-[10px] font-bold uppercase mt-3">{error}</p>}
         <div className="flex gap-2 justify-end mt-4">
           <button onClick={onClose} className="px-4 py-2 text-[10px] font-bold uppercase tracking-[2px] border-2 border-border text-muted hover:border-fg hover:text-fg cursor-pointer transition-colors">Annuler</button>
@@ -97,7 +82,7 @@ export function DemandesPage() {
             <div className="min-w-0">
               <p className="font-bold uppercase text-xs tracking-wide text-fg">{req.student?.full_name}</p>
               <p className="text-muted text-xs mt-1">
-                {req.items?.map(i => i.category?.name).join(', ')}
+                {req.items?.map(i => i.equipment?.name ?? i.category?.name).join(', ')}
                 {' '}<span className="text-muted">({req.items?.length} item(s))</span>
               </p>
               <p className="text-muted text-[10px] mt-1 font-mono">
