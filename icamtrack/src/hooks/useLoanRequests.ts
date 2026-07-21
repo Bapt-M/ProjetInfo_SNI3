@@ -26,7 +26,7 @@ export function useAllLoanRequests(statusFilter?: string) {
     queryFn: async () => {
       let q = supabase
         .from('loan_requests')
-        .select('*, student:profiles(id,full_name,email), items:loan_items(*, category:categories(id,name), equipment:equipment(id,name,serial_number))')
+        .select('*, student:profiles(id,full_name,email), items:loan_items(*, category:categories(id,name), equipment:equipment(id,name,serial_number,quality))')
         .order('created_at', { ascending: false })
       if (statusFilter) q = q.eq('status', statusFilter)
       const { data, error } = await q

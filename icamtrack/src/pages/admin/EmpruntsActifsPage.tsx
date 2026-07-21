@@ -3,6 +3,8 @@ import { CheckCircle, Pencil, X, Check } from 'lucide-react'
 import { useAllLoanRequests } from '../../hooks/useLoanRequests'
 import { supabase } from '../../lib/supabase'
 import { useQueryClient } from '@tanstack/react-query'
+import { ReturnModal } from '../../components/ReturnModal'
+import type { LoanRequest } from '../../lib/types'
 
 export function EmpruntsActifsPage() {
   const { data: loans, isLoading } = useAllLoanRequests('active')
@@ -10,6 +12,7 @@ export function EmpruntsActifsPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [newDate, setNewDate] = useState('')
   const [saving, setSaving] = useState(false)
+  const [returning, setReturning] = useState<LoanRequest | null>(null)
 
   async function saveDueDate(loanId: string) {
     if (!newDate) return
@@ -24,13 +27,6 @@ export function EmpruntsActifsPage() {
     }
     setEditingId(null)
     qc.invalidateQueries({ queryKey: ['loan_requests'] })
-  }
-
-  async function closeLoan(loanId: string) {
-    if (!window.confirm('Confirmer le retour de cet emprunt ?')) return
-    await supabase.functions.invoke('close-loan', { body: { loan_id: loanId } })
-    qc.invalidateQueries({ queryKey: ['loan_requests'] })
-    qc.invalidateQueries({ queryKey: ['equipment'] })
   }
 
   if (isLoading) return <p className="text-muted p-8 text-[11px] font-bold uppercase">Chargement...</p>
@@ -106,9 +102,9 @@ export function EmpruntsActifsPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <button onClick={() => closeLoan(loan.id)}
+                    <button onClick={() => setReturning(loan)}
                       className="flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[2px] border-2 border-success text-success hover:bg-success hover:text-white cursor-pointer transition-colors whitespace-nowrap">
-                      <CheckCircle size={12} /> <span className="hidden sm:inline">Retour enregistré</span><span className="sm:hidden">Retour</span>
+                      <CheckCircle size={12} /> <span className="hidden sm:inline">Retour</span>
                     </button>
                   </td>
                 </tr>
@@ -117,6 +113,7 @@ export function EmpruntsActifsPage() {
           </tbody>
         </table>
       </div>
+      {returning && <ReturnModal loan={returning} onClose={() => setReturning(null)} />}
     </div>
   )
 }

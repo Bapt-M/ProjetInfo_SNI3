@@ -3,6 +3,7 @@ import { Check, X } from 'lucide-react'
 import { useAllLoanRequests } from '../../hooks/useLoanRequests'
 import { supabase } from '../../lib/supabase'
 import { useQueryClient } from '@tanstack/react-query'
+import { PickupModal } from '../../components/PickupModal'
 import type { LoanRequest, LoanItem } from '../../lib/types'
 
 function ApproveModal({ loan, onClose }: { loan: LoanRequest; onClose: () => void }) {
@@ -12,7 +13,7 @@ function ApproveModal({ loan, onClose }: { loan: LoanRequest; onClose: () => voi
 
   async function submit() {
     setLoading(true)
-    const res = await supabase.functions.invoke('approve-loan-request', {
+    const res = await supabase.functions.invoke('accept-loan-request', {
       body: { loan_id: loan.id },
     })
     setLoading(false)
@@ -30,7 +31,7 @@ function ApproveModal({ loan, onClose }: { loan: LoanRequest; onClose: () => voi
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
       <div className="bg-bg border-2 border-fg shadow-xl w-full max-w-lg p-6">
-        <h2 className="text-[10px] font-bold uppercase tracking-[3px] text-muted mb-1">Valider la demande</h2>
+        <h2 className="text-[10px] font-bold uppercase tracking-[3px] text-muted mb-1">Accepter la demande</h2>
         <p className="text-sm font-bold text-fg mb-4">Étudiant : {loan.student?.full_name}</p>
         <ul className="space-y-2">
           {loan.items?.map((item: LoanItem) => (
@@ -49,7 +50,7 @@ function ApproveModal({ loan, onClose }: { loan: LoanRequest; onClose: () => voi
           <button onClick={onClose} className="px-4 py-2 text-[10px] font-bold uppercase tracking-[2px] border-2 border-border text-muted hover:border-fg hover:text-fg cursor-pointer transition-colors">Annuler</button>
           <button onClick={submit} disabled={loading}
             className="px-4 py-2 text-[10px] font-bold uppercase tracking-[2px] bg-fg text-yellow hover:bg-yellow hover:text-black border-2 border-fg cursor-pointer disabled:opacity-50 transition-colors">
-            {loading ? 'Validation...' : 'Confirmer'}
+            {loading ? 'Validation...' : 'Accepter'}
           </button>
         </div>
       </div>
@@ -59,8 +60,10 @@ function ApproveModal({ loan, onClose }: { loan: LoanRequest; onClose: () => voi
 
 export function DemandesPage() {
   const { data: requests, isLoading } = useAllLoanRequests('pending')
+  const { data: accepted } = useAllLoanRequests('accepted')
   const qc = useQueryClient()
   const [approving, setApproving] = useState<LoanRequest | null>(null)
+  const [pickingUp, setPickingUp] = useState<LoanRequest | null>(null)
 
   async function reject(loan: LoanRequest) {
     const note = window.prompt('Motif du refus (optionnel)')
@@ -93,7 +96,7 @@ export function DemandesPage() {
             <div className="flex gap-2">
               <button onClick={() => setApproving(req)}
                 className="flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[2px] border-2 border-success text-success hover:bg-success hover:text-white cursor-pointer transition-colors">
-                <Check size={14} /> Valider
+                <Check size={14} /> Accepter
               </button>
               <button onClick={() => reject(req)}
                 className="flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[2px] border-2 border-pink text-pink hover:bg-pink hover:text-white cursor-pointer transition-colors">
@@ -104,6 +107,24 @@ export function DemandesPage() {
         ))}
       </div>
       {approving && <ApproveModal loan={approving} onClose={() => setApproving(null)} />}
+
+      <h2 className="text-lg font-bold uppercase tracking-[-0.5px] text-fg mt-10 mb-4">À retirer</h2>
+      {accepted?.length === 0 && <p className="text-muted text-[11px] font-bold uppercase tracking-[2px]">Aucun retrait en attente.</p>}
+      <div className="space-y-3">
+        {accepted?.map(req => (
+          <div key={req.id} className="bg-bg border border-cyan/40 p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 hover:bg-surface transition-colors">
+            <div className="min-w-0">
+              <p className="font-bold uppercase text-xs tracking-wide text-fg">{req.student?.full_name}</p>
+              <p className="text-muted text-xs mt-1">{req.items?.map(i => i.equipment?.name ?? i.category?.name).join(', ')}</p>
+            </div>
+            <button onClick={() => setPickingUp(req)}
+              className="flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[2px] border-2 border-cyan text-cyan hover:bg-cyan hover:text-white cursor-pointer transition-colors">
+              Retrait
+            </button>
+          </div>
+        ))}
+      </div>
+      {pickingUp && <PickupModal loan={pickingUp} onClose={() => setPickingUp(null)} />}
     </div>
   )
 }
