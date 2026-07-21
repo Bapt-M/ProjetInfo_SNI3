@@ -7,6 +7,7 @@ import type { LoanStatus } from '../../lib/types'
 
 const statusLabel: Record<LoanStatus, { label: string; cls: string }> = {
   pending:  { label: 'En attente', cls: 'border-border text-muted' },
+  accepted: { label: 'Acceptée',   cls: 'border-cyan text-cyan' },
   active:   { label: 'En cours',   cls: 'border-yellow-text text-yellow-text' },
   closed:   { label: 'Clôturé',    cls: 'border-success text-success' },
   rejected: { label: 'Refusé',     cls: 'border-pink text-pink' },

@@ -1,7 +1,7 @@
 export type UserRole = 'student' | 'admin'
-export type EquipmentStatus = 'available' | 'borrowed' | 'unavailable'
+export type EquipmentStatus = 'available' | 'reserved' | 'borrowed' | 'unavailable'
 export type EquipmentQuality = 'excellent' | 'good' | 'fair' | 'poor' | 'damaged'
-export type LoanStatus = 'pending' | 'active' | 'closed' | 'rejected'
+export type LoanStatus = 'pending' | 'accepted' | 'active' | 'closed' | 'rejected'
 
 export interface Profile {
   id: string
@@ -47,11 +47,12 @@ export interface LoanRequest {
   admin_note: string | null
   created_at: string
   closed_at: string | null
+  pickup_token: string | null
   student?: Profile
   items?: LoanItem[]
 }
 
-export type NotificationType = 'request' | 'overdue' | 'returned' | 'due_date' | 'low_stock'
+export type NotificationType = 'request' | 'overdue' | 'returned' | 'due_date' | 'low_stock' | 'accepted'
 
 export interface AppNotification {
   id: string

@@ -11,6 +11,7 @@ const typeColor: Record<AppNotification['type'], string> = {
   returned: 'bg-success',
   due_date: 'bg-yellow',
   low_stock: 'bg-pink',
+  accepted: 'bg-cyan',
 }
 
 function timeAgo(iso: string): string {

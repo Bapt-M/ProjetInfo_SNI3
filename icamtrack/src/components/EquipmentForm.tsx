@@ -8,7 +8,7 @@ const schema = z.object({
   name: z.string().min(1, 'Nom requis'),
   category_id: z.string().uuid('Catégorie requise'),
   serial_number: z.string().optional(),
-  status: z.enum(['available', 'borrowed', 'unavailable']),
+  status: z.enum(['available', 'reserved', 'borrowed', 'unavailable']),
   notes: z.string().optional(),
 })
 
@@ -61,6 +61,7 @@ export function EquipmentForm({ defaultValues, onSubmit, onCancel }: Props) {
           <select {...register('status')}
             className="w-full border-2 border-border bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:border-fg transition-colors">
             <option value="available">Disponible</option>
+            <option value="reserved">Réservé</option>
             <option value="borrowed">Emprunté</option>
             <option value="unavailable">Indisponible</option>
           </select>

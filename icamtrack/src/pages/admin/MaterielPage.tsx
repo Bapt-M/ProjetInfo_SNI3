@@ -3,10 +3,12 @@ import { Plus, Pencil, Trash2, ChevronRight, ChevronDown } from 'lucide-react'
 import { useEquipment, useCreateEquipment, useUpdateEquipment, useDeleteEquipment } from '../../hooks/useEquipment'
 import { useCategories } from '../../hooks/useCategories'
 import { EquipmentForm } from '../../components/EquipmentForm'
+import { equipmentImageUrl, hideOnError } from '../../lib/equipmentImages'
 import type { Equipment, EquipmentStatus } from '../../lib/types'
 
 const statusLabel: Record<EquipmentStatus, { label: string; color: string }> = {
   available: { label: 'Disponible', color: 'border border-success text-success' },
+  reserved: { label: 'Réservé', color: 'border border-cyan text-cyan' },
   borrowed: { label: 'Emprunté', color: 'border border-yellow-text text-yellow-text' },
   unavailable: { label: 'Indisponible', color: 'border border-pink text-pink' },
 }
@@ -130,6 +132,13 @@ export function MaterielPage() {
                           {isOpen
                             ? <ChevronDown size={14} className="text-muted shrink-0" />
                             : <ChevronRight size={14} className="text-muted shrink-0" />}
+                          <img
+                            src={equipmentImageUrl(g.name)}
+                            alt=""
+                            onError={hideOnError}
+                            loading="lazy"
+                            className="w-9 h-9 object-cover border border-border shrink-0"
+                          />
                           <div>
                             <div className="font-bold uppercase text-xs tracking-wide text-fg">{g.name}</div>
                             <div className="text-muted text-[10px] font-mono mt-0.5 sm:hidden">

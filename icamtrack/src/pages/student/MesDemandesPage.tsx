@@ -1,9 +1,11 @@
 import { useMyLoanRequests } from '../../hooks/useLoanRequests'
 import { classifyDueDate, daysLate } from '../../lib/equipmentStats'
+import { QrCode } from '../../components/QrCode'
 import type { LoanStatus } from '../../lib/types'
 
 const statusLabel: Record<LoanStatus, { label: string; color: string }> = {
   pending: { label: 'En attente', color: 'border border-border text-muted' },
+  accepted: { label: 'Acceptée', color: 'border border-cyan text-cyan' },
   active: { label: 'En cours', color: 'border border-yellow-text text-yellow-text' },
   closed: { label: 'Clôturé', color: 'border border-success text-success' },
   rejected: { label: 'Refusé', color: 'border border-pink text-pink' },
@@ -51,6 +53,16 @@ export function MesDemandesPage() {
                 </div>
                 <span className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-[1px] ${s.color}`}>{s.label}</span>
               </div>
+              {(req.status === 'accepted' || req.status === 'active') && req.pickup_token && (
+                <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
+                  <QrCode value={req.pickup_token} size={112} />
+                  <p className="text-[10px] font-bold uppercase tracking-[1px] text-muted">
+                    {req.status === 'accepted'
+                      ? 'Présentez ce code pour retirer votre matériel'
+                      : 'Présentez ce code pour le retour'}
+                  </p>
+                </div>
+              )}
             </div>
           )
         })}
