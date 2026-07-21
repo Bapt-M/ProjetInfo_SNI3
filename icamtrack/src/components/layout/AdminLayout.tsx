@@ -13,6 +13,7 @@ const nav = [
   { to: '/admin/packs',          label: 'Packs',        dot: '#2E9E5C' },
   { to: '/admin/demandes',       label: 'Demandes',     dot: '#E0531E', badge: true },
   { to: '/admin/emprunts-actifs',label: 'Emprunts',     dot: '#EF9A1E' },
+  { to: '/admin/scanner',        label: 'Scanner',      dot: '#2E9E5C' },
   { to: '/admin/historique',     label: 'Historique',   dot: '#6E675E' },
   { to: '/admin/utilisateurs',   label: 'Utilisateurs', dot: '#A85A1E' },
 ]

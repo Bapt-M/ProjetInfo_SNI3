@@ -20,6 +20,7 @@ const DemandesPage = lazy(() => import('./pages/admin/DemandesPage').then(m => (
 const EmpruntsActifsPage = lazy(() => import('./pages/admin/EmpruntsActifsPage').then(m => ({ default: m.EmpruntsActifsPage })))
 const AdminHistorique = lazy(() => import('./pages/admin/HistoriquePage').then(m => ({ default: m.AdminHistorique })))
 const UtilisateursPage = lazy(() => import('./pages/admin/UtilisateursPage').then(m => ({ default: m.UtilisateursPage })))
+const ScannerPage = lazy(() => import('./pages/admin/ScannerPage').then(m => ({ default: m.ScannerPage })))
 
 const queryClient = new QueryClient()
 
@@ -49,6 +50,7 @@ export default function App() {
                 <Route path="/admin/packs" element={<PacksPage />} />
                 <Route path="/admin/demandes" element={<DemandesPage />} />
                 <Route path="/admin/emprunts-actifs" element={<EmpruntsActifsPage />} />
+                <Route path="/admin/scanner" element={<ScannerPage />} />
                 <Route path="/admin/historique" element={<AdminHistorique />} />
                 <Route path="/admin/utilisateurs" element={<UtilisateursPage />} />
               </Route>
