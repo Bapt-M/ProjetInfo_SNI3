@@ -4,7 +4,7 @@ import webpush from 'npm:web-push@3.6.7'
 type Supa = ReturnType<typeof createClient>
 
 export interface NotifyPayload {
-  type: 'request' | 'overdue' | 'returned' | 'due_date' | 'low_stock'
+  type: 'request' | 'overdue' | 'returned' | 'due_date' | 'low_stock' | 'accepted'
   title: string
   body: string
   link?: string
