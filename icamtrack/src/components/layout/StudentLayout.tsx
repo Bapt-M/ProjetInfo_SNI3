@@ -9,6 +9,7 @@ const nav = [
   { to: '/dashboard',     label: 'Accueil',      dot: '#1A1714' },
   { to: '/catalogue',     label: 'Catalogue',    dot: '#F6BE54' },
   { to: '/mes-demandes',  label: 'Mes demandes', dot: '#E0531E' },
+  { to: '/mes-emprunts',  label: 'Mes emprunts', dot: '#EF9A1E' },
   { to: '/historique',    label: 'Historique',   dot: '#6E675E' },
 ]
 

@@ -11,6 +11,7 @@ import { CasCallbackPage } from './pages/CasCallbackPage'
 const StudentDashboard = lazy(() => import('./pages/student/DashboardPage').then(m => ({ default: m.StudentDashboard })))
 const CataloguePage = lazy(() => import('./pages/student/CataloguePage').then(m => ({ default: m.CataloguePage })))
 const MesDemandesPage = lazy(() => import('./pages/student/MesDemandesPage').then(m => ({ default: m.MesDemandesPage })))
+const MesEmpruntsPage = lazy(() => import('./pages/student/MesEmpruntsPage').then(m => ({ default: m.MesEmpruntsPage })))
 const StudentHistorique = lazy(() => import('./pages/student/HistoriquePage').then(m => ({ default: m.StudentHistorique })))
 const AdminDashboard = lazy(() => import('./pages/admin/DashboardPage').then(m => ({ default: m.AdminDashboard })))
 const MaterielPage = lazy(() => import('./pages/admin/MaterielPage').then(m => ({ default: m.MaterielPage })))
@@ -39,6 +40,7 @@ export default function App() {
                 <Route path="/dashboard" element={<StudentDashboard />} />
                 <Route path="/catalogue" element={<CataloguePage />} />
                 <Route path="/mes-demandes" element={<MesDemandesPage />} />
+                <Route path="/mes-emprunts" element={<MesEmpruntsPage />} />
                 <Route path="/historique" element={<StudentHistorique />} />
               </Route>
 
