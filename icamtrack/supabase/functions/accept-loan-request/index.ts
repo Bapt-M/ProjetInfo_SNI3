@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { notify, adminIds } from '../_shared/notify.ts'
 import { crossesLowStock } from '../_shared/stock.ts'
 import { resolveUnits } from '../_shared/allocate.ts'
+import { makePickupCode } from '../_shared/pickupCode.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -48,8 +49,19 @@ serve(async (req) => {
       await supabase.from('equipment').update({ status: 'reserved' }).eq('id', r.equipment_id)
     }
 
-    const token = crypto.randomUUID()
-    await supabase.from('loan_requests').update({ status: 'accepted', pickup_token: token }).eq('id', loan_id)
+    // Code de retrait/rendu lisible (NOMDEFAMILLE-<10 chiffres>)
+    const { data: loanRow } = await supabase.from('loan_requests')
+      .select('student_id, profiles(full_name)').eq('id', loan_id).single()
+    const fullName = (loanRow?.profiles as { full_name?: string } | null)?.full_name ?? ''
+
+    let updated = false
+    for (let attempt = 0; attempt < 5 && !updated; attempt++) {
+      const code = makePickupCode(fullName)
+      const { error } = await supabase.from('loan_requests')
+        .update({ status: 'accepted', pickup_token: code }).eq('id', loan_id)
+      if (!error) updated = true
+      else if (attempt === 4) return json({ error: 'Génération du code de retrait impossible' }, 500)
+    }
 
     // Alerte stock faible : la disponibilité baisse dès la réservation
     const byCategory = new Map<string, number>()
@@ -70,9 +82,8 @@ serve(async (req) => {
       }
     }
 
-    const { data: loan } = await supabase.from('loan_requests').select('student_id').eq('id', loan_id).single()
-    if (loan?.student_id) {
-      await notify(supabase, [loan.student_id as string], {
+    if (loanRow?.student_id) {
+      await notify(supabase, [loanRow.student_id as string], {
         type: 'accepted',
         title: 'Demande acceptée',
         body: 'Votre demande est prête : présentez votre QR code pour retirer le matériel.',
