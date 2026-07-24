@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useQueryClient } from '@tanstack/react-query'
+import { QUALITY_LABELS } from '../lib/types'
 import type { LoanRequest, EquipmentQuality } from '../lib/types'
 
 const QUALITIES: EquipmentQuality[] = ['excellent', 'good', 'fair', 'poor', 'damaged']
@@ -54,7 +55,7 @@ export function ReturnModal({ loan, onClose }: { loan: LoanRequest; onClose: () 
                   <select value={st.quality}
                     onChange={e => setState(s => ({ ...s, [item.id]: { ...s[item.id], quality: e.target.value as EquipmentQuality } }))}
                     className="mt-2 bg-surface border-2 border-border px-2 py-1 text-xs text-fg focus:outline-none focus:border-fg">
-                    {QUALITIES.map(q => <option key={q} value={q}>{q}</option>)}
+                    {QUALITIES.map(q => <option key={q} value={q}>{QUALITY_LABELS[q]}</option>)}
                   </select>
                 )}
               </li>

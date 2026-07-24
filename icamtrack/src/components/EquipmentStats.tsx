@@ -1,13 +1,14 @@
 import { motion } from 'framer-motion'
 import { useEquipmentStats } from '../hooks/useDashboard'
+import { QUALITY_LABELS } from '../lib/types'
 import type { EquipmentQuality } from '../lib/types'
 
-const qualityMeta: Record<EquipmentQuality, { label: string; color: string }> = {
-  excellent: { label: 'Excellent',  color: '#2E9E5C' },
-  good:      { label: 'Bon',        color: '#F6BE54' },
-  fair:      { label: 'Correct',    color: '#EF9A1E' },
-  poor:      { label: 'Usé',        color: '#A85A1E' },
-  damaged:   { label: 'Endommagé',  color: '#E0531E' },
+const qualityColor: Record<EquipmentQuality, string> = {
+  excellent: '#2E9E5C',
+  good:      '#F6BE54',
+  fair:      '#EF9A1E',
+  poor:      '#A85A1E',
+  damaged:   '#E0531E',
 }
 
 export function EquipmentStats() {
@@ -56,14 +57,14 @@ export function EquipmentStats() {
           État des composants
         </p>
         <div className="space-y-4">
-          {(Object.keys(qualityMeta) as EquipmentQuality[]).map((key, i) => {
-            const meta = qualityMeta[key]
+          {(Object.keys(qualityColor) as EquipmentQuality[]).map((key, i) => {
+            const color = qualityColor[key]
             const value = quality?.[key] ?? 0
             return (
               <div key={key}>
                 <div className="flex justify-between items-center mb-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-[2px]" style={{ color: meta.color }}>
-                    {meta.label}
+                  <span className="text-[10px] font-bold uppercase tracking-[2px]" style={{ color }}>
+                    {QUALITY_LABELS[key]}
                   </span>
                   <span className="font-mono text-sm font-bold text-fg tabular-nums">{value}</span>
                 </div>
@@ -73,7 +74,7 @@ export function EquipmentStats() {
                     animate={{ width: `${Math.round(value / totalQuality * 100)}%` }}
                     transition={{ duration: 0.7, delay: 0.2 + i * 0.05, ease: 'easeOut' }}
                     className="h-full"
-                    style={{ background: meta.color }}
+                    style={{ background: color }}
                   />
                 </div>
               </div>

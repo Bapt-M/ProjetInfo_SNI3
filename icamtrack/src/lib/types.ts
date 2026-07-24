@@ -1,6 +1,15 @@
 export type UserRole = 'student' | 'admin'
 export type EquipmentStatus = 'available' | 'reserved' | 'borrowed' | 'unavailable'
 export type EquipmentQuality = 'excellent' | 'good' | 'fair' | 'poor' | 'damaged'
+
+// Libellés français simples de l'état du matériel (affichés à l'utilisateur).
+export const QUALITY_LABELS: Record<EquipmentQuality, string> = {
+  excellent: 'Comme neuf',
+  good: 'Bon état',
+  fair: 'État correct',
+  poor: 'Usé',
+  damaged: 'Endommagé',
+}
 export type LoanStatus = 'pending' | 'accepted' | 'active' | 'closed' | 'rejected'
 
 export interface Profile {

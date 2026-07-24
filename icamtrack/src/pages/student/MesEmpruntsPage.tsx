@@ -31,7 +31,7 @@ export function MesEmpruntsPage() {
                   {loan.due_date && (
                     <p className={`text-[10px] font-mono mt-1 ${isLate ? 'text-pink font-bold' : 'text-muted'}`}>
                       À rendre le {new Date(loan.due_date).toLocaleDateString('fr-FR')}
-                      {isLate && ` — en retard de ${daysLate(loan.due_date)} j ⚠`}
+                      {isLate && ` (en retard de ${daysLate(loan.due_date)} j)`}
                     </p>
                   )}
                 </div>
