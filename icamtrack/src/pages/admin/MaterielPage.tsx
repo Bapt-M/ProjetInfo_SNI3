@@ -78,16 +78,17 @@ export function MaterielPage() {
         </button>
       </div>
 
-      <div className="flex gap-3 mb-4">
+      <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <select value={filterCat} onChange={e => setFilterCat(e.target.value)}
-          className="bg-surface border-2 border-border px-3 py-2 text-sm text-fg focus:outline-none focus:border-fg transition-colors">
+          className="w-full sm:w-auto bg-surface border-2 border-border px-3 py-2 text-sm text-fg focus:outline-none focus:border-fg transition-colors">
           <option value="">Toutes les catégories</option>
           {categories?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value as EquipmentStatus | '')}
-          className="bg-surface border-2 border-border px-3 py-2 text-sm text-fg focus:outline-none focus:border-fg transition-colors">
+          className="w-full sm:w-auto bg-surface border-2 border-border px-3 py-2 text-sm text-fg focus:outline-none focus:border-fg transition-colors">
           <option value="">Tous les statuts</option>
           <option value="available">Disponible</option>
+          <option value="reserved">Réservé</option>
           <option value="borrowed">Emprunté</option>
           <option value="unavailable">Indisponible</option>
         </select>

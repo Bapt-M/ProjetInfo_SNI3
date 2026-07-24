@@ -89,9 +89,9 @@ export function AdminLayout() {
         </nav>
 
         {/* User */}
-        <div className="flex items-center gap-3 px-5 border-l border-border shrink-0 ml-auto">
+        <div className="flex items-center gap-2 sm:gap-3 px-2 sm:px-5 border-l border-border shrink-0 ml-auto">
           <NotificationBell />
-          <div className="w-7 h-7 bg-yellow text-black text-xs font-extrabold flex items-center justify-center uppercase shrink-0">
+          <div className="w-7 h-7 bg-yellow text-black text-xs font-extrabold hidden sm:flex items-center justify-center uppercase shrink-0">
             {profile?.full_name?.charAt(0) ?? 'A'}
           </div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted hidden md:block">
@@ -99,9 +99,10 @@ export function AdminLayout() {
           </span>
           <button
             onClick={signOut}
-            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted hover:text-pink border border-border hover:border-pink px-3 py-1.5 transition-colors cursor-pointer"
+            aria-label="Se déconnecter"
+            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted hover:text-pink border border-border hover:border-pink px-2 sm:px-3 py-1.5 transition-colors cursor-pointer"
           >
-            <LogOut size={11} /> Sortir
+            <LogOut size={11} /> <span className="hidden sm:inline">Sortir</span>
           </button>
         </div>
       </header>
