@@ -1,7 +1,7 @@
 # IcamTrack — Backlog Agile
 
 **Projet :** EC06-SNI-ProjInfo · ICAM Mai–Juin 2026
-**Méthode :** Scrum adapté · 7 sprints hebdomadaires
+**Méthode :** Scrum adapté · 8 sprints hebdomadaires (dont un sprint d'extension et de rendu en juillet)
 **Outil :** Suivi dans ce fichier + Git (commits liés aux US)
 
 ---
@@ -37,6 +37,7 @@
 | S4 | S5 Juin | Dashboard & KPIs | **J3** |
 | S5 | S6 Juin | Recette, UI polish, rapport | **J4** |
 | S6 | S7 Juin | Soutenance | **J5** |
+| S7 | 20 au 24 juillet | Extension (QR, SSO, Docker) et rendu final | **Rendu** |
 
 ---
 
@@ -569,6 +570,154 @@
 
 ---
 
+## EPIC 10 — Extension & Rendu final (SPRINT 7 · semaine du 20 au 24 juillet 2026)
+
+*Sprint d'extension : ajout de fonctionnalités majeures apparues après la première version (QR codes, SSO Icam, conteneurisation) et préparation du rendu final (guides et rapport).*
+
+### US-029 · Conteneurisation Docker de l'application
+> En tant qu'équipe, nous voulons pouvoir lancer l'application avec Docker afin de la démontrer sur n'importe quel poste sans installer Node.
+
+| Champ | Valeur |
+|-------|--------|
+| Assigné | Théo H |
+| Points | 3 |
+| Sprint | S7 |
+| Statut | ✅ Done |
+
+**Tâches :**
+- [x] Dockerfile multi-étapes (build Node puis service par nginx)
+- [x] `nginx.conf` avec fallback SPA pour React Router
+- [x] `docker-compose.yml` avec les variables lues depuis `.env.local`
+- [x] Section « Lancement avec Docker » dans le README
+
+---
+
+### US-030 · Connexion SSO au portail Icam (CAS)
+> En tant qu'utilisateur, je veux me connecter avec mon compte Icam afin de ne pas avoir à créer un mot de passe séparé.
+
+| Champ | Valeur |
+|-------|--------|
+| Assigné | Théo H + Baptiste |
+| Points | 8 |
+| Sprint | S7 |
+| Statut | ✅ Done |
+
+**Tâches :**
+- [x] Edge Function `cas-auth` (pont CAS vers une session Supabase par lien magique)
+- [x] Faux serveur CAS local pour la démonstration
+- [x] Bouton « Connexion Icam (SSO) » sur la page de connexion
+- [x] Page de retour `/auth/cas` qui ouvre la session
+
+---
+
+### US-031 · Cycle de vie complet des emprunts avec QR codes
+> En tant qu'admin, je veux accepter une demande, puis gérer le retrait et le retour en scannant un QR code objet par objet afin de tracer précisément chaque mouvement de matériel.
+
+| Champ | Valeur |
+|-------|--------|
+| Assigné | Baptiste + Théo H |
+| Points | 13 |
+| Sprint | S7 |
+| Statut | ✅ Done |
+
+**Tâches :**
+- [x] Migration : statut `accepted`, statut matériel `reserved`, colonne `pickup_token`
+- [x] Edge Functions `accept-loan-request`, `pickup-loan-request`, `return-loan-request`
+- [x] Modules purs testés (`fulfillment`, `allocate`, `stock`)
+- [x] Page « Scanner » (caméra + saisie manuelle) et modales Retrait / Retour
+- [x] Gestion des objets manquants au retrait et de l'état au retour
+- [x] QR code côté étudiant (retrait et retour)
+
+---
+
+### US-032 · Codes de retrait et de rendu lisibles
+> En tant qu'admin, je veux un code facile à lire et à taper afin de gagner du temps si le QR ne peut pas être scanné.
+
+| Champ | Valeur |
+|-------|--------|
+| Assigné | Baptiste |
+| Points | 2 |
+| Sprint | S7 |
+| Statut | ✅ Done |
+
+**Tâches :**
+- [x] Module `pickupCode` (`NOMDEFAMILLE-0123456789`) testé
+- [x] Génération à l'acceptation et conversion des codes existants
+- [x] QR cliquable qui affiche le code en grand
+
+---
+
+### US-033 · Séparation « Mes demandes » / « Mes emprunts » et libellés en français
+> En tant qu'étudiant, je veux séparer mes demandes en cours de traitement de mes emprunts actifs afin de m'y retrouver plus facilement.
+
+| Champ | Valeur |
+|-------|--------|
+| Assigné | Baptiste |
+| Points | 3 |
+| Sprint | S7 |
+| Statut | ✅ Done |
+
+**Tâches :**
+- [x] Nouvelle page « Mes emprunts » (emprunts en cours avec QR de retour)
+- [x] « Mes demandes » limitée aux demandes en traitement (attente, acceptée, refusée)
+- [x] États du matériel en français (Comme neuf, Bon état, État correct, Usé, Endommagé)
+
+---
+
+### US-034 · Vérification de la responsivité sur tous les écrans
+> En tant qu'équipe, nous voulons que l'application s'affiche bien sur mobile, tablette et ordinateur afin d'être utilisable partout.
+
+| Champ | Valeur |
+|-------|--------|
+| Assigné | Baptiste + Éva |
+| Points | 3 |
+| Sprint | S7 |
+| Statut | ✅ Done |
+
+**Tâches :**
+- [x] Audit mobile / tablette / desktop de toutes les pages
+- [x] Côté étudiant et connexion : responsive validé
+- [x] Corriger le débordement de l'en-tête admin sur mobile (Sortir en icône, avatar masqué)
+- [x] Corriger la rangée de filtres de la page Matériel sur mobile (colonne + pleine largeur)
+- [x] Nouvel audit : zéro débordement horizontal sur tous les écrans
+
+---
+
+### US-035 · Guides d'utilisation vidéo (PowerPoint)
+> En tant qu'équipe, nous voulons deux guides vidéo (étudiant et admin) afin d'expliquer simplement l'utilisation de l'application.
+
+| Champ | Valeur |
+|-------|--------|
+| Assigné | Éva + Baptiste |
+| Points | 5 |
+| Sprint | S7 |
+| Statut | ✅ Done |
+
+**Tâches :**
+- [x] Enregistrer les clips de démonstration (connexion CAS, catalogue, demande, retrait, retour, gestion)
+- [x] Deux PowerPoints (étudiant, administrateur) aux couleurs de l'Icam
+- [x] Vidéos intégrées, jouables au clic
+
+---
+
+### US-036 · Rapport technique final et rendu du projet
+> En tant qu'équipe, nous voulons un rapport technique complet et un rendu propre afin de satisfaire aux exigences de l'évaluation.
+
+| Champ | Valeur |
+|-------|--------|
+| Assigné | Éva (lead) + tous |
+| Points | 5 |
+| Sprint | S7 |
+| Statut | ✅ Done |
+
+**Tâches :**
+- [x] Rapport technique (introduction, technologies, structure, modèle de données, sécurité, conclusion)
+- [x] Schémas Mermaid (cycle de vie et modèle de données)
+- [x] Relecture et mise en forme simple
+- [x] Rendu final du projet
+
+---
+
 ## Récapitulatif par sprint
 
 | Sprint | US | Points | Assignés principaux | Statut |
@@ -578,9 +727,10 @@
 | S2 Emprunts | US-012 à US-015 | 22 | Baptiste, Théo H | ✅ |
 | S3 Retours | US-016 à US-019 | 13 | Baptiste, Théo H, Théo M | ✅ **J2** |
 | S4 Dashboard | US-020 à US-023 | 15 | Baptiste, Théo M | ✅ **J3** |
-| S5 Recette | US-024 à US-026 | 16 | Baptiste, Théo H, Éva | 🔄 **J4** |
-| S6 Soutenance | US-027 à US-028 | 13 | Éva + tous | ⏳ **J5** |
-| **Total** | **28 US** | **116 pts** | | |
+| S5 Recette | US-024 à US-026 | 16 | Baptiste, Théo H, Éva | ✅ **J4** |
+| S6 Soutenance | US-027 à US-028 | 13 | Éva + tous | ✅ **J5** |
+| S7 Rendu | US-029 à US-036 | 42 | Baptiste, Théo H, Éva | ✅ **Rendu** |
+| **Total** | **36 US** | **158 pts** | | |
 
 ---
 
@@ -588,10 +738,10 @@
 
 | Membre | US assignées | Points | Domaine |
 |--------|-------------|--------|---------|
-| Baptiste | 001, 006, 008–013, 017–022, 023, 024 | ~65 | Frontend, UI, hooks |
-| Théo H | 002, 003, 007, 013–016, 026 | ~28 | Infra, Edge Functions, DevOps |
+| Baptiste | 001, 006, 008–013, 017–024, 030–035 | ~90 | Frontend, UI, hooks |
+| Théo H | 002, 003, 007, 013–016, 026, 029–031 | ~52 | Infra, Edge Functions, DevOps |
 | Théo M | 004, 005, 011, 019–020 | ~18 | BDD, RLS, requêtes |
-| Éva | 003, 025, 027, 028 | ~21 | Coordination, rapport, soutenance |
+| Éva | 003, 025, 027, 028, 034–036 | ~34 | Coordination, rapport, guides, soutenance |
 
 ---
 
@@ -606,4 +756,4 @@ Une US est **Done** quand :
 
 ---
 
-*Dernière mise à jour : 2026-06-04 · IcamTrack v1.0*
+*Dernière mise à jour : 2026-07-24 · IcamTrack v2.0 (extension juillet : QR, SSO, Docker, rendu)*
