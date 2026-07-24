@@ -69,7 +69,6 @@ export function LoginPage() {
       {/* Top bar */}
       <div className="bg-fg h-14 flex items-center px-8">
         <span className="font-mono font-bold text-yellow text-lg uppercase tracking-tight">IcamTrack</span>
-        <span className="ml-4 text-[10px] font-bold uppercase tracking-[3px] text-muted">Gestion du matériel pédagogique</span>
       </div>
 
       {/* Marquee */}

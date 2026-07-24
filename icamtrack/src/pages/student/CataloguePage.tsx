@@ -4,6 +4,7 @@ import { useEquipment } from '../../hooks/useEquipment'
 import { useCategories } from '../../hooks/useCategories'
 import { usePacks } from '../../hooks/usePacks'
 import { useCart } from '../../hooks/useCart'
+import { equipmentImageUrl, hideOnError } from '../../lib/equipmentImages'
 import { supabase } from '../../lib/supabase'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -212,6 +213,13 @@ export function CataloguePage() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {products.map(p => (
                 <div key={p.name} className="bg-bg border border-border p-4 hover:bg-surface transition-colors flex flex-col">
+                  <img
+                    src={equipmentImageUrl(p.name)}
+                    alt={p.name}
+                    onError={hideOnError}
+                    loading="lazy"
+                    className="w-full h-28 object-cover border border-border mb-3"
+                  />
                   <div className="flex items-start justify-between mb-2">
                     <Package size={18} className="text-muted mt-0.5" />
                     <span className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-[1px] ${p.available > 0 ? 'border border-success text-success' : 'border border-pink text-pink'}`}>

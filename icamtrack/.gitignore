@@ -25,3 +25,4 @@ dist-ssr
 
 # Superpowers brainstorming sessions
 .superpowers/
+deno.lock

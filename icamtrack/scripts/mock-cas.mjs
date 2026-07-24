@@ -60,11 +60,9 @@ const server = http.createServer((req, res) => {
             <input type="password" placeholder="Mot de passe">
             <button>Se connecter</button>
           </form>
-          <p class="mock-note"><span class="mock-badge">MOCK LOCAL</span><br>
-            Simulateur de cas.icam.fr pour la démo IcamTrack — le mot de passe est ignoré.</p>
+          <p class="mock-note"><span class="mock-badge">MOCK LOCAL</span><br></p>
           <div class="footer">
             <img src="https://cas.icam.fr/cas/images/footer.png" alt="" onerror="this.remove()">
-            Mock CAS — démo locale IcamTrack
           </div>
         </div>
       </div></body></html>`)
