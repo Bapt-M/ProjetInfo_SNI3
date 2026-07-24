@@ -1,2 +1,22 @@
 .DS_Store
 supabase/.temp/
+
+# --- Rendu : le dépôt ne contient que les livrables ---
+# (code source de l'application, rapport PDF, backlog, 2 guides d'utilisation)
+
+# Documents de travail internes et fichiers hors livrables
+.mcp.json
+Classeur2.csv
+Projet IcamTrack.pdf
+ProjetIcamTrack.md
+design-preview/
+docs/superpowers/
+icamtrack/docs/
+docs/backlog_exemple.xlsx
+docs/rapport-technique.md
+docs/videos/
+
+# docs/presentation/ : ne garder que les deux guides
+docs/presentation/*
+!docs/presentation/IcamTrack-guide-etudiant.pptx
+!docs/presentation/IcamTrack-guide-admin.pptx
