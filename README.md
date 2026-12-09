@@ -15,9 +15,7 @@ architecture, design system, components, pages and hooks. The agile backlog is i
 
 ---
 
-
-**Stack :** React 19 + TypeScript + Vite · Tailwind CSS v4 · TanStack Query · Supabase (Auth,
-PostgreSQL, Edge Functions) · Web Push · connexion Icam (CAS).
+## Installation et démarrage (français)
 
 Ce README explique comment installer et lancer l'application sur n'importe quelle machine. Lisez
 la section 1, puis choisissez votre chemin :
