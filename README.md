@@ -1,8 +1,20 @@
 # IcamTrack
 
-Application web de gestion des emprunts de matériel du département informatique de l'Icam :
-catalogue, demandes d'emprunt, validation par un administrateur, retrait et retour par QR code,
-tableaux de bord et notifications.
+Equipment lending platform for the computer-science department at ICAM: catalogue, lending
+requests, admin approval, QR-code pickup and return, dashboards and notifications.
+
+**Stack:** React 19 + TypeScript + Vite · Tailwind CSS v4 · TanStack Query · Supabase (Auth,
+PostgreSQL, Edge Functions) · Web Push · ICAM single sign-on (CAS) · Docker
+
+Team project (4 people) run as 8 weekly Scrum sprints — I was the lead web developer: frontend
+architecture, design system, components, pages and hooks. The agile backlog is in
+[`docs/backlog.md`](docs/backlog.md) and the project report in [`docs/rapport-projet.pdf`](docs/rapport-projet.pdf).
+
+> The full documentation below is in French, as the project was delivered at a French
+> engineering school.
+
+---
+
 
 **Stack :** React 19 + TypeScript + Vite · Tailwind CSS v4 · TanStack Query · Supabase (Auth,
 PostgreSQL, Edge Functions) · Web Push · connexion Icam (CAS).
